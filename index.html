@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio Nail Design</title>
+<style>
+:root{--bg:#F8F4F0;--card:#FFFFFF;--ink:#2B211E;--muted:#7A6A63;--rose:#C98A7E;--soft:#F3E6E2;--btn:#2B211E}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--ink);padding:16px}
+.app{max-width:440px;margin:0 auto}
+.hero{background:linear-gradient(160deg,#FFFFFF,#F7ECE8);border:1px solid #EADAD4;border-radius:24px;padding:22px;text-align:center;margin-bottom:16px}
+.tag{display:inline-block;background:var(--soft);color:var(--rose);font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;margin-bottom:10px}
+h1{font-family:Georgia,serif;font-size:28px;margin-bottom:8px}
+p{color:var(--muted);font-size:14px;line-height:1.45}
+<style>
+.filtros{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
+.chip{border:1px solid #E5D5CF;background:#FFF;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.ativo{background:var(--rose);color:#FFF;border-color:var(--rose)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.item{background:var(--card);border:1px solid #EADAD4;border-radius:20px;padding:14px;cursor:pointer;transition:.2s}
+.item.selecionado{border:2px solid var(--rose);background:#FFF9F7}
+.thumb{height:76px;border-radius:14px;background:linear-gradient(135deg,#F3D8D2,#E6B8AE);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:10px}
+.preco{color:var(--rose);font-weight:700;margin-top:6px;font-size:14px}
+.box{background:var(--card);border:1px solid #EADAD4;border-radius:22px;padding:18px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 6px}
+select,input{width:100%;padding:12px;border-radius:12px;border:1px solid #DFCFC9;background:#FCF9F8;font-size:15px}
+.btn{width:100%;margin-top:14px;padding:14px;border:none;border-radius:999px;background:var(--btn);color:#FFF;font-size:15px;font-weight:700;cursor:pointer}
+</style>
+<link rel="stylesheet" href="fundo-flores.css"><style>html,body{overflow-x:hidden;max-width:100%;margin:0;padding:0;box-sizing:border-box;} *,*::before,*::after{box-sizing:border-box;max-width:100%;} main,.container,.card,.box,.wrap,.wrapper{margin-left:auto!important;margin-right:auto!important;}</style>
+</head>
+<body>
+<div class="app">
+  <section class="hero">
+    <span class="tag">Andressa Nail Designer</span>
+    <h1>Unhas com acabamento impecável</h1>
+    <p>Escolha o procedimento, ajuste a quantidade e envie seu pedido direto no WhatsApp.</p>
+  </section>
+  <div class="filtros" id="filtros"></div>
+  <div class="grid" id="lista"></div>
+  <section class="box">
+    <h2>Resumo do Atendimento</h2>
+    <label for="qtd">Quantidade de aplicações / unhas</label>
+    <input type="number" id="qtd" min="1" value="1" oninput="atualizar()">
+    <label for="obs">Formato ou observação (ex.: amendoada, quadrada)</label>
+    <input type="text" id="obs" placeholder="Ex.: formato bailarina, cor nude">
+    <p id="resumo" style="margin-top:12px;font-weight:600;color:var(--ink)"></p>
+    <div class="box aviso-pre-agendamento" style="margin-bottom:14px;padding:12px 16px;border-radius:18px;border:1px solid rgba(158,107,94,0.38);">
+  <span style="font-size:14px;font-weight:600;">Pré-agendamento: R$ 20,00</span>
+</div>
+<button class="btn" onclick="agendar()">Agendar no WhatsApp</button>
+  </section>
+</div>
+<script>
+const servicos=[
+  {nome:"Aplicação",cat:"Alongamento",preco:90,icon:"💅",desc:"Estrutura resistente e natural"},
+  {nome:"Banho de gel",cat:"Cuidados",preco:70,icon:"✨",desc:"Proteção e brilho duradouro"},
+  {nome:"Esmaltação em Gel",cat:"Esmaltação",preco:60,icon:"🌸",desc:"Secagem imediata sem lascas"},{nome:"Reposição da unha",cat:"Cuidados",preco:5,icon:"🩹",desc:"Valor por unha"},
+  {nome:"Manutenção",cat:"Alongamento",preco:70,icon:"🤍",desc:"Nivelamento e renovação"}
+];
+const cats=["Todos","Alongamento","Cuidados","Esmaltação"];
+let catAtual="Todos", escolhido=servicos[0];
+function renderCats(){
+  const el=document.getElementById("filtros");
+  el.innerHTML=cats.map(c=>`<button class="chip ${c===catAtual?'ativo':''}" onclick="filtrar('${c}')">${c}</button>`).join("");
+}
+function renderLista(){
+  const el=document.getElementById("lista");
+  const itens=catAtual==="Todos"?servicos:servicos.filter(s=>s.cat===catAtual);
+  el.innerHTML=itens.map(s=>`
+    <div class="item ${s.nome===escolhido.nome?'selecionado':''}" onclick="escolher('${s.nome}')">
+      <div class="thumb">${s.icon}</div>
+      <strong>${s.nome}</strong>
+      <p style="font-size:12px;margin-top:4px">${s.desc}</p>
+      <div class="preco">R$ ${s.preco}</div>
+    </div>`).join("");
+  atualizar();
+}
+function filtrar(c){catAtual=c;renderCats();renderLista();}
+function escolher(nome){escolhido=servicos.find(s=>s.nome===nome)||servicos[0];renderLista();}
+function atualizar(){
+  const qtd=Math.max(1,parseInt(document.getElementById("qtd").value||1,10));
+  const total=escolhido.preco*qtd;
+  document.getElementById("resumo").textContent=`${escolhido.nome} × ${qtd} = R$ ${total}`;
+}
+function agendar(){
+  const qtd=Math.max(1,parseInt(document.getElementById("qtd").value||1,10));
+  const obs=document.getElementById("obs").value.trim();
+  const total=escolhido.preco*qtd;
+  const texto=encodeURIComponent(`Olá! Gostaria de agendar: ${escolhido.nome} (Qtd: ${qtd}, Total estimado: R$ ${total})${obs?` - Obs: ${obs}`:""}.`);
+  window.open(`https://wa.me/5562984302613?text=${texto}`,"_blank");
+}
+renderCats();renderLista();
+</script>
+<script id="info-pre-agendamento">
+(function(){
+  const textoAviso = "Pré-agendamento: R$ 20,00 (necessário para confirmar o horário e evitar faltas de última hora).";
+  document.querySelectorAll("button, a").forEach(el => {
+    const rotulo = (el.innerText || "").toLowerCase();
+    if(rotulo.includes("whatsapp") || rotulo.includes("agendar")){
+      el.addEventListener("click", () => {
+        setTimeout(() => {
+          const campos = document.querySelectorAll("textarea, input[type='text']");
+          campos.forEach(c => {
+            if(c.value && c.value.includes("http") && !c.value.includes("20,00")){
+              c.value = c.value + "%0A" + encodeURIComponent(textoAviso);
+            }
+          });
+        }, 50);
+      }, { capture: true });
+    }
+  });
+})();
+</script>
+<script src="slot_lock.js"></script></body>
+</html>
+<script>
+document.addEventListener("pointermove", e => {
+  const x = (e.clientX / window.innerWidth - 0.5) * 18;
+  const y = (e.clientY / window.innerHeight - 0.5) * 18;
+  document.body.style.transform = `translate3d(${x * 0.15}px, ${y * 0.15}px, 0)`;
+}, { passive: true });
+</script>
+<style>
+.app,.filtros,.grid,.box,.hero{max-width:100%!important;overflow-x:hidden!important}
+.filtros{flex-wrap:wrap!important}
+.thumb{height:92px!important;border-radius:16px!important;position:relative!important;overflow:hidden!important;background:radial-gradient(circle at 25% 20%,rgba(255,255,255,.75),transparent 45%),linear-gradient(135deg,#E7C5BC 0%,#C99588 55%,#9E6B5E 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 6px 14px rgba(43,33,30,.08)!important}
+.thumb::after{content:"";position:absolute;inset:6px;border:1px solid rgba(255,255,255,.45);border-radius:12px;pointer-events:none}
+.item{box-shadow:0 8px 20px rgba(43,33,30,.05)!important}
+</style>
+<script>
+document.removeEventListener("pointermove",()=>{});
+document.body.style.transform="none";
+</script>
+<style>
+.hero,.box,.item{background:rgba(255,250,248,0.62)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;border:1px solid rgba(201,138,126,0.35)!important;box-shadow:0 12px 28px rgba(43,33,30,0.08)!important}
+.item.selecionado{background:rgba(255,245,242,0.82)!important;border:1.5px solid #B87A6E!important}
+.chip{background:rgba(255,250,248,0.68)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+.thumb{height:112px!important;padding:0!important;background:#EAD7D1!important;position:relative!important;overflow:hidden!important}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb::after{inset:0!important;border:none!important;background:linear-gradient(to top,rgba(43,33,30,0.28),transparent 55%)!important}
+</style>
+<script>
+const fotosLuxo={
+  "Aplicação":"https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=600&q=80",
+  "Manutenção":"https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=crop&w=600&q=80",
+  "Banho de gel":"https://images.unsplash.com/photo-1519014816548-bf5fe059798b?auto=format&fit=crop&w=600&q=80",
+  "Esmaltação em Gel":"https://images.unsplash.com/photo-1607779097040-26e80aa78e66?auto=format&fit=crop&w=600&q=80",
+  "Reposição da unha":"https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80"
+};
+if(typeof servicos!=="undefined"){
+  servicos.forEach(s=>{s.img=fotosLuxo[s.nome]||fotosLuxo["Aplicação"];});
+  renderLista=function(){
+    const el=document.getElementById("lista");
+    const itens=catAtual==="Todos"?servicos:servicos.filter(s=>s.cat===catAtual);
+    el.innerHTML=itens.map(s=>`
+      <div class="item ${s.nome===escolhido.nome?'selecionado':''}" onclick="escolher('${s.nome}')">
+        <div class="thumb"><img src="${s.img}" alt="${s.nome}" loading="lazy" onerror="this.style.display='none'"></div>
+        <strong>${s.nome}</strong>
+        <p style="font-size:12px;margin-top:4px">${s.desc}</p>
+        <div class="preco">R$ ${s.preco}</div>
+      </div>`).join("");
+    atualizar();
+  };
+  renderLista();
+}
+</script>
+<style>
+.chip.ativo{background:#2B211E!important;color:#FFFFFF!important;border-color:#2B211E!important;font-weight:700!important}
+</style>
+<script>
+if(typeof fotosLuxo!=="undefined"&&typeof servicos!=="undefined"){
+  fotosLuxo["Reposição da unha"]="https://images.unsplash.com/photo-1610992015732-2449b76344bc?auto=format&fit=crop&w=600&q=80";
+  servicos.forEach(s=>{
+    if(s.nome==="Reposição da unha"){
+      s.img=fotosLuxo[s.nome];
+      s.desc="Reposição individual por unha";
+    }
+  });
+  if(typeof renderLista==="function")renderLista();
+}
+</script>
+<style>
+.hero,.box,.item{background:rgba(255,250,247,0.42)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;border:1px solid rgba(255,255,255,0.55)!important}
+.item.selecionado{background:rgba(255,246,242,0.65)!important;border:1.5px solid #9E6B5E!important}
+.box input,.box select{background:rgba(255,252,250,0.48)!important;backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important;border:1px solid rgba(158,107,94,0.35)!important;color:#2B211E!important}
+.chip{background:rgba(255,250,247,0.48)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+.chip.ativo{background:#2B211E!important;color:#FFFFFF!important;border-color:#2B211E!important}
+</style>
+<style>
+html, body, .app, .hero, .grid, .box, .filtros {
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+}
+h1, h2, p, strong, span, div {
+  overflow-wrap: break-word !important;
+}
+</style>
+<style>
+html, body, .app, .hero, .grid, .box, .filtros {
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+}
+.hero,.box,.item{background:rgba(255,251,249,0.52)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;border:1px solid rgba(255,255,255,0.65)!important}
+.item.selecionado{background:rgba(255,247,244,0.75)!important;border:1.5px solid #9E6B5E!important}
+.chip{background:rgba(255,251,249,0.58)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+.chip.ativo{background:#2B211E!important;color:#FFFFFF!important;border-color:#2B211E!important}
+</style>
+<div class="bg-loop-unhas" id="bgUnhas">
+  <div class="bg-slide"></div>
+  <div class="bg-slide"></div>
+  <div class="bg-slide"></div>
+</div>
+<div class="bg-floral-overlay" id="bgFloral"></div>
+<script>
+(function(){
+  const unhas = document.getElementById("bgUnhas");
+  const floral = document.getElementById("bgFloral");
+  function moverFundo(clientX, clientY){
+    if(!unhas || !floral) return;
+    const nx = (clientX / (window.innerWidth || 1)) - 0.5;
+    const ny = (clientY / (window.innerHeight || 1)) - 0.5;
+    unhas.style.transform = `translate3d(${(nx * 14).toFixed(1)}px, ${(ny * 14).toFixed(1)}px, 0)`;
+    floral.style.transform = `translate3d(${(-nx * 8).toFixed(1)}px, ${(ny * 6).toFixed(1)}px, 0)`;
+  }
+  document.addEventListener("touchmove", e => {
+    if(e.touches && e.touches[0]) moverFundo(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  document.addEventListener("pointermove", e => {
+    moverFundo(e.clientX, e.clientY);
+  }, { passive: true });
+})();
+</script>
+<style>
+.hero,.box,.item{background:rgba(255,250,248,0.18)!important;backdrop-filter:blur(4px)!important;-webkit-backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,0.58)!important;box-shadow:0 8px 20px rgba(43,33,30,0.08)!important}
+.item.selecionado{background:rgba(255,246,242,0.34)!important;border:1.5px solid #9E6B5E!important}
+.chip{background:rgba(255,250,248,0.24)!important;backdrop-filter:blur(4px)!important;-webkit-backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,0.5)!important}
+.chip.ativo{background:#2B211E!important;color:#FFFFFF!important;border-color:#2B211E!important}
+.box input,.box select,.box textarea{background:rgba(255,252,250,0.32)!important;color:#2B211E!important;border:1px solid rgba(158,107,94,0.35)!important}
+html,body,.app,.hero,.grid,.box,.filtros{max-width:100%!important;overflow-x:hidden!important}
+</style>
+<style>
+.hero,.box,.item{background:rgba(255,250,248,0.06)!important;backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important;border:1px solid rgba(255,255,255,0.65)!important;box-shadow:0 6px 18px rgba(43,33,30,0.06)!important}
+.item.selecionado{background:rgba(255,246,242,0.16)!important;border:1.5px solid #9E6B5E!important}
+.chip{background:rgba(255,250,248,0.08)!important;backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important;border:1px solid rgba(255,255,255,0.55)!important}
+.chip.ativo{background:#2B211E!important;color:#FFFFFF!important;border-color:#2B211E!important}
+.box input,.box select,.box textarea{background:rgba(255,252,250,0.12)!important;color:#2B211E!important;border:1px solid rgba(158,107,94,0.35)!important}
+.hero h1,.hero p,.item strong,.item span,.box label,.box h2,.box h3,.chip{text-shadow:0 1px 8px rgba(255,252,250,0.9)!important}
+</style>
+<style>
+html, body, .app, .hero, .grid, .box, .filtros, main, section {
+  max-width: 100% !important;
+  overflow-x: clip !important;
+  overscroll-behavior-x: none !important;
+  box-sizing: border-box !important;
+}
+.bg-loop-unhas, .bg-floral-overlay {
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+</style>
+<script>
+(function(){
+  let startX = 0, startY = 0;
+  document.addEventListener("touchstart", e => {
+    if(e.touches && e.touches[0]){
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+  document.addEventListener("touchmove", e => {
+    if(!e.touches || !e.touches[0]) return;
+    const dx = Math.abs(e.touches[0].clientX - startX);
+    const dy = Math.abs(e.touches[0].clientY - startY);
+    if(dx > dy && e.cancelable){
+      e.preventDefault();
+    }
+  }, { passive: false });
+})();
+</script>
+<style>
+.hero,.box,.item,.chip{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.item,.box,.hero{
+  contain:layout style;
+}
+</style>
+<script>
+(function(){
+  const unhas = document.getElementById("bgUnhas");
+  const floral = document.getElementById("bgFloral");
+  if(unhas) unhas.style.transform = "translate3d(0,0,0)";
+  if(floral) floral.style.transform = "translate3d(0,0,0)";
+})();
+</script>
+<script>
+(function(){
+  let timer = null;
+  function pausarLoop(){
+    document.querySelectorAll(".bg-slide").forEach(el => {
+      el.style.animationPlayState = "paused";
+    });
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      document.querySelectorAll(".bg-slide").forEach(el => {
+        el.style.animationPlayState = "running";
+      });
+    }, 180);
+  }
+  window.addEventListener("scroll", pausarLoop, { passive: true });
+  document.addEventListener("touchmove", pausarLoop, { passive: true });
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+.app, .container, main, section, .hero, .grid, .box, .filtros {
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+.hero, .box, .item {
+  background: rgba(255, 250, 248, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.item.selecionado {
+  background: rgba(255, 246, 242, 0.28) !important;
+  border: 1.5px solid #9E6B5E !important;
+}
+.chip {
+  background: rgba(255, 250, 248, 0.20) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.chip.ativo {
+  background: #2B211E !important;
+  color: #FFFFFF !important;
+  border-color: #2B211E !important;
+}
+</style>
+<style>
+html, body {
+  min-height: 100% !important;
+  overscroll-behavior-y: none !important;
+  padding-top: env(safe-area-inset-top) !important;
+  padding-bottom: env(safe-area-inset-bottom) !important;
+}
+</style>
+<style id="alinhamento-final">
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: clip !important;
+  box-sizing: border-box !important;
+}
+*, *::before, *::after {
+  box-sizing: border-box !important;
+}
+.app, .container, main {
+  width: 100% !important;
+  max-width: 480px !important;
+  margin: 0 auto !important;
+  padding: 14px 16px 28px !important;
+}
+.hero {
+  margin: 0 0 14px 0 !important;
+  padding: 18px 16px !important;
+  border-radius: 20px !important;
+}
+.filtros {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin: 0 0 14px 0 !important;
+  padding: 0 !important;
+}
+.chip {
+  margin: 0 !important;
+  padding: 8px 14px !important;
+  border-radius: 999px !important;
+}
+.grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  margin: 0 0 16px 0 !important;
+  padding: 0 !important;
+  align-items: stretch !important;
+}
+.item {
+  margin: 0 !important;
+  padding: 12px !important;
+  border-radius: 18px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  height: 100% !important;
+}
+.item img {
+  width: 100% !important;
+  aspect-ratio: 4 / 3 !important;
+  object-fit: cover !important;
+  border-radius: 12px !important;
+  margin: 0 0 10px 0 !important;
+  display: block !important;
+}
+.box {
+  margin: 0 0 14px 0 !important;
+  padding: 16px !important;
+  border-radius: 20px !important;
+}
+</style>
+<div class="box" id="box-wpp-info"><label for="horarioDesejado">Horário desejado</label><input id="horarioDesejado" type="text" placeholder="Ex.: Quinta-feira às 14h30"><div id="previaCalculoWpp"></div></div>
+<script src="horarios_grade.js"></script>
+<script src="mensagens.js"></script>
+<script src="agenda.js"></script>
+
+
+
+<style id="ajuste-final-layout">
+  html, body {
+    margin: 0 !important;
+    padding: 0 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
+    box-sizing: border-box !important;
+  }
+  .app, .hero, .box, .card, .grid, section, main {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .app {
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+  }
+  .grid {
+    gap: 10px !important;
+  }
+  .grid > * {
+    min-width: 0 !important;
+  }
+  #bloco-agenda-andressa, #bloco-agenda-andressa * {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #bloco-agenda-andressa input[type="date"] {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 44px !important;
+    padding: 8px 10px !important;
+    margin: 0 0 10px 0 !important;
+    box-shadow: none !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+  }
+</style>
+<style id="borda-leve">.item{position:relative}.item.nail-ativo,.item.selecionado,.item.active,.item:active{border-style:double!important;border-width:2px!important;border-color:#9e6f63!important}.item:nth-child(2n).nail-ativo,.item:nth-child(2n):active{border-style:dashed!important}</style><style id="destaque-item">.item.nail-ativo,.item.selecionado,.item.active{outline:2px solid #9e6f63!important;outline-offset:-2px!important;box-shadow:0 0 0 3px rgba(158,111,99,.18)!important}.grid .item:nth-child(even).nail-ativo{outline-style:dashed!important}</style><style id="toque-card">.item:active{box-shadow:0 0 0 2px #9e6f63,0 6px 16px rgba(158,111,99,.22)!important}</style><style id="centrar-ok">html,body{margin:0 auto!important;max-width:480px!important;width:100%!important;overflow-x:hidden!important;box-sizing:border-box!important}*{box-sizing:border-box!important}</style>

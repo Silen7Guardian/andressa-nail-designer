@@ -1,0 +1,4 @@
+:root{--bg:#F6F4F0;--card:#FFF;--ink:#24211F;--muted:#756E68;}
+:root{--accent:#966A50;--soft:#EFE7E1;--btn:#23201E;--border:#E8E3DC;}
+body{background:var(--bg)!important;color:var(--ink)!important;}
+.card,.hero,[class*="card"],[class*="box"]{background:var(--card)!important;border:1px solid var(--border)!important;border-radius:22px!important;}
