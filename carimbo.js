@@ -28,10 +28,14 @@
     } else { v=v.replace(" às ","_"); }
     return v;
   }
+  function buildCarimboUrl(ch){
+    const base = location.pathname.endsWith("/") ? location.pathname : location.pathname.replace(/[^/]*$/, "/");
+    return location.origin + base + "nail-design.html?carimbar=" + encodeURIComponent(ch) + "&pin=" + PIN;
+  }
   function addLink(u){
     if(!u||!/wa\.me|api\.whatsapp\.com|whatsapp:\/\//i.test(u)) return u;
     const ch=getHora(); if(!ch) return u;
-    const lk=location.origin+location.pathname+"?carimbar="+encodeURIComponent(ch)+"&pin="+PIN;
+    const lk=buildCarimboUrl(ch);
     try{
       const x=new URL(u); let tx=br(x.searchParams.get("text")||"");
       if(!tx.includes("carimbar=")) tx+="\n\nCarimbar horario: "+lk;
